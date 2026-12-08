@@ -1,0 +1,23 @@
+title: Chinese Civil Lawsuit Typst Format
+author: Tan Changde
+version: 1.0.0
+quarto-required: ">=1.4.11"
+contributes:
+  shortcodes:
+    - sig.lua
+  formats:
+    typst:
+      papersize: a4
+      margin:
+        top: 2.54cm
+        bottom: 2.54cm
+        left: 3.17cm
+        right: 3.17cm
+      fontsize: 12pt
+      toc: false
+      number-sections: false
+      filters:
+        - layout.lua
+      template-partials:
+        - typst-template.typ
+        - typst-show.typ

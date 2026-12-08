@@ -1,0 +1,5 @@
+*.pdf
+*.typ
+/.quarto/
+.DS_Store
+Thumbs.db
