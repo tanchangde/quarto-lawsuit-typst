@@ -1,6 +1,7 @@
 *.pdf
 !examples/template.pdf
 *.typ
+!_extensions/**/*.typ
 /.quarto/
 .DS_Store
 Thumbs.db
