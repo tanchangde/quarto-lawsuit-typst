@@ -2,6 +2,14 @@
 
 面向中国民事诉讼文书的纯 **Typst** [Quarto](https://quarto.org/) 格式扩展。无需安装数 GB 的 TeX Live，开箱即用、秒级编译出稿。
 
+## 渲染效果预览
+
+[点击查看完整样本 PDF（examples/template.pdf）](examples/template.pdf)
+
+| 第 1 页：起诉状正文、表格与右对齐压线签名 | 第 2 页：两端对齐并排签名行 |
+| :---: | :---: |
+| ![第 1 页预览](examples/preview-1.png) | ![第 2 页预览](examples/preview-2.png) |
+
 ## 版式特性
 
 - **标准页面与字体**：A4 纸张（上下 `2.54cm`、左右 `3.17cm`），正文小四（`12pt`）仿宋 + 西文 Times New Roman、约 `22pt` 行距、首行缩进两汉字（含标题后首段）。

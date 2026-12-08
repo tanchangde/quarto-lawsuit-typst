@@ -1,4 +1,5 @@
 *.pdf
+!examples/template.pdf
 *.typ
 /.quarto/
 .DS_Store
