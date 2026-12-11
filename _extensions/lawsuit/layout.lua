@@ -5,6 +5,12 @@
 --      Full-width right-aligned signature & date block.
 --   3. ::: {.sig-row above="1em"} ... :::
 --      Distributes child paragraphs horizontally on a single line (e.g., two plaintiffs side-by-side).
+--   4. OrderedList delimiter mapping (pure Markdown, no custom syntax):
+--      `1.` → default 1. (structural continuation);
+--      `1)` → 1、 (enumeration, e.g. 诉讼请求);
+--      `(1)` → （1） (fourth-level style).
+--      The filter rewrites non-default delimiters to Period, suppressing Pandoc's
+--      own scoped #set, then wraps each list in a scoped custom numbering block.
 
 local function safe_len(val, fallback)
   if val and (val:match("^%-?%d+%.?%d*%a+$") or val:match("^%-?%d+%.?%d*%%$")) then
@@ -56,5 +62,29 @@ function Div(el)
       })
       return blocks
     end
+  end
+end
+
+-- 有序列表编号：按 Markdown 原生 delimiter 映射，无需 div 或自定义语法。
+--   `1.`     → 默认 1.（结构延续，与四级标题一致）
+--   `1)`     → 1、（列举，如诉讼请求）
+--   `(1)`    → （1）（第四级样式）
+-- Pandoc 默认会把非 Period delimiter 渲染为 `1)`/`(1)`；这里改写 delimiter 为 Period
+-- 消除其自动生成的 #set enum，再用 RawBlock 包裹自定义编号，作用域局限在该 block。
+function OrderedList(el)
+  local delim = el.listAttributes.delimiter
+  local numbering = nil
+  if delim == "OneParen" then
+    numbering = "1、"
+  elseif delim == "TwoParens" then
+    numbering = "（1）"
+  end
+  if numbering then
+    el.listAttributes.delimiter = "Period"
+    return pandoc.List({
+      pandoc.RawBlock("typst", string.format('#block[#set enum(numbering: "%s")', numbering)),
+      el,
+      pandoc.RawBlock("typst", "]"),
+    })
   end
 end

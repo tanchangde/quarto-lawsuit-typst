@@ -179,9 +179,10 @@
     #text(font: body-fonts, size: 12pt, weight: "regular")[#hnum(it)#it.body]
   ]
 
-  // 有序列表：与四级标题一致，采用法定阿拉伯数字编号「1. 2. 3.」，
-  // 用于「诉讼请求」等法定并列项；无序列表保持 Typst 默认圆点，不做映射。
-  set enum(numbering: "1.", indent: 2em, body-indent: 0.8em)
+  // 有序列表：Markdown 原生 delimiter 决定编号——「1.」保持默认（结构延续，与四级标题一致），
+  // 「1)」由 layout.lua 映射为「1、」（列举），「(1)」映射为「（1）」。不引入全局配置或 div。
+  // 无序列表保持 Typst 默认圆点，不做映射。
+  set enum(indent: 2em, body-indent: 0.8em)
 
   // 表格：五号字 (10.5pt)、表头黑体、紧凑清晰边框
   set table(
