@@ -29,6 +29,9 @@ $endif$
 $if(hide-page-number)$
   page-number: false,
 $endif$
+$if(hide-heading-number)$
+  number-headings: false,
+$endif$
 $if(mainfont)$
   mainfont: "$mainfont$",
 $endif$

@@ -12,6 +12,19 @@
   }
 }
 
+// 中文层级标题自动编号：一级「一、」→ 二级「（一）」→ 三级「1.」→ 四级「（1）」。
+// Quarto/Pandoc 的 number-sections 只能生成 1 / 1.1 / 1.1.1 阿拉伯数字，
+// 因此这里用 Typst 的自定义 numbering 函数接管，序号由 counter 自动维护、逐级重置。
+// 一级（文书章节名，如「事实与理由」）不参与编号，编号从二级标题开始。
+#let _cn-heading-number(..nums) = {
+  let n = nums.pos()
+  if n.len() <= 1 { none }
+  else if n.len() == 2 { numbering("一", n.at(1)) + [、] }
+  else if n.len() == 3 { [（] + numbering("一", n.at(2)) + [）] }
+  else if n.len() == 4 { numbering("1", n.at(3)) + [.] + h(0.25em) }
+  else { [（] + numbering("1", n.at(4)) + [）] }
+}
+
 #let lawsuit(
   title: none,
   subtitle: none,
@@ -23,6 +36,7 @@
   par-spacing: 12pt,
   first-line-indent: 2em,
   page-number: true,
+  number-headings: true,
   mainfont: none,
   titlefont: none,
   strongfont: none,
@@ -130,18 +144,44 @@
     first-line-indent: (amount: first-line-indent, all: true),
   )
 
-  // 分级标题：一级四号黑体 (14pt)，二/三级小四黑体 (12pt)，顶格左对齐，防页尾孤立标题
+  // 分级标题（标准中文编号：一、 → （一） → 1. → （1），一级章节名不编号）：
+  //   一级（诉讼请求/事实与理由等）四号黑体 14pt，不编号；
+  //   二级（一、二、）小四黑体 12pt；
+  //   三级（（一）（二））小四楷体 12pt，与二级形成字体层级区分；
+  //   四级（1. 2.）小四仿宋 12pt；
+  //   五级（（1）（2））小四仿宋 12pt，与正文同字体、仅靠编号区分纵深。
+  // 序号由 Typst counter 自动生成并在父级切换时重置，无需手写。
+  // 一律顶格左对齐、不首行缩进，并设 sticky 防止标题落在页尾。
+  set heading(numbering: if number-headings { _cn-heading-number } else { none })
+
+  // 自定义 show 规则只渲染 it.body，会丢掉自动编号；这里显式补回编号前缀。
+  let hnum(it) = context {
+    if number-headings and it.numbering != none {
+      _cn-heading-number(..counter(heading).at(it.location()))
+    }
+  }
+
   show heading: set align(left)
   show heading: set par(first-line-indent: 0pt)
   show heading.where(level: 1): it => block(above: 16pt, below: 8pt, sticky: true)[
     #text(font: bold-fonts, size: 14pt, weight: "regular")[#it.body]
   ]
   show heading.where(level: 2): it => block(above: 14pt, below: 6pt, sticky: true)[
-    #text(font: bold-fonts, size: 12pt, weight: "regular")[#it.body]
+    #text(font: bold-fonts, size: 12pt, weight: "regular")[#hnum(it)#it.body]
   ]
   show heading.where(level: 3): it => block(above: 10pt, below: 6pt, sticky: true)[
-    #text(font: bold-fonts, size: 12pt, weight: "regular")[#it.body]
+    #text(font: italic-fonts, size: 12pt, weight: "regular")[#hnum(it)#it.body]
   ]
+  show heading.where(level: 4): it => block(above: 8pt, below: 4pt, sticky: true)[
+    #text(font: body-fonts, size: 12pt, weight: "regular")[#hnum(it)#it.body]
+  ]
+  show heading.where(level: 5): it => block(above: 6pt, below: 3pt, sticky: true)[
+    #text(font: body-fonts, size: 12pt, weight: "regular")[#hnum(it)#it.body]
+  ]
+
+  // 有序列表：与四级标题一致，采用法定阿拉伯数字编号「1. 2. 3.」，
+  // 用于「诉讼请求」等法定并列项；无序列表保持 Typst 默认圆点，不做映射。
+  set enum(numbering: "1.", indent: 2em, body-indent: 0.8em)
 
   // 表格：五号字 (10.5pt)、表头黑体、紧凑清晰边框
   set table(
